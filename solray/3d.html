@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SolRay 3D model</title>
+<meta name="claude:search" content="An interactive 3D model of SolRay, a stingray-shaped solar robot pool skimmer floating in a tiled pool and brushing the waterline tile. Drag to rotate, zoom, jump to top, side or underwater views, and switch between three color schemes. Like a product configurator or 3D product viewer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#06475c;color:#eefbfd;font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+header{padding:12px max(16px,3vw) 8px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+h1{font:700 clamp(22px,3vw,32px)/1.1 Sora,Inter,sans-serif;margin:0}
+header p{margin:0;color:#a9dde6;font-size:14px}
+#view{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#cfeef3;font-size:16px}
+.lab{position:absolute;left:0;top:0;pointer-events:none;background:rgba(6,38,47,.85);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.lab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6a3d;margin-right:6px;vertical-align:1px}
+.nolab .lab{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;padding:10px max(16px,3vw) max(10px,env(safe-area-inset-bottom,0px));align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:13px;color:#a9dde6;margin-right:2px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #2a7f93;background:transparent;color:#eefbfd;cursor:pointer}
+button[aria-pressed=true]{background:#ff6a3d;border-color:#ff6a3d;color:#fff}
+button:focus-visible{outline:3px solid #2cc7d8;outline-offset:2px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:-2px;border:1px solid #ffffff99}
+</style>
+</head>
+<body>
+<header>
+<h1>SolRay in 3D</h1>
+<p>Concept model in tile mode, brushing the waterline. Drag to turn, pinch or scroll to zoom.</p>
+</header>
+<div id="view"><div id="msg">Loading the 3D model…</div></div>
+<div class="bar">
+<div class="grp" id="views"><span>View</span>
+<button data-v="hero" aria-pressed="true">3/4</button><button data-v="top" aria-pressed="false">Top</button><button data-v="side" aria-pressed="false">Side</button><button data-v="under" aria-pressed="false">Underwater</button></div>
+<div class="grp" id="schemes"><span>Color</span>
+<button data-s="reef" aria-pressed="true"><i class="dot" style="background:#ff6a3d"></i>Reef</button><button data-s="midnight" aria-pressed="false"><i class="dot" style="background:#2a3238"></i>Midnight</button><button data-s="lagoon" aria-pressed="false"><i class="dot" style="background:#ffcf3d"></i>Lagoon</button></div>
+<div class="grp"><button id="labels" aria-pressed="true">Labels</button><button id="spin" aria-pressed="true">Brushes spinning</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const box=$('view'),msg=$('msg');
+const SCHEMES={
+reef:{hull:'#f4f7f6',belly:'#0b4f5c',accent:'#ff6a3d',cell:'#14365c',grid:'#5a8cbc',glow:'#2cc7d8',lid:'#e6eff0'},
+midnight:{hull:'#2c353b',belly:'#11171b',accent:'#2cc7d8',cell:'#0b1a2c',grid:'#3d6a94',glow:'#7cf3ff',lid:'#3a454c'},
+lagoon:{hull:'#e3f7f9',belly:'#0a6f86',accent:'#ffcf3d',cell:'#14365c',grid:'#6aa0cf',glow:'#ffffff',lid:'#cdeef2'}};
+const state={view:'hero',scheme:'reef',labels:true,spin:true};
+
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){renderer=null}
+if(!renderer||typeof THREE.OrbitControls!=='function'){msg.textContent='This browser could not start 3D graphics.'}
+else{
+msg.remove();
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+box.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#bfe6f2');
+scene.fog=new THREE.Fog('#bfe6f2',35,70);
+const camera=new THREE.PerspectiveCamera(40,1,0.1,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxDistance=28;controls.minDistance=2.5;
+
+scene.add(new THREE.HemisphereLight('#eef9ff','#2a8aa0',0.62));
+const sun=new THREE.DirectionalLight('#fff4e2',0.9);
+sun.position.set(9,14,-6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});
+scene.add(sun);
+
+/* ---------- pool ---------- */
+const PX0=-10,PX1=8,PZ0=-9,PZ1=9,DEPTH=3,TOP=0.35,H=DEPTH+TOP;
+const tileTex=band=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+x.fillStyle='#c4f0f6';x.fillRect(0,0,512,512);x.strokeStyle='#93d8e4';x.lineWidth=3;
+for(let i=0;i<=512;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,512);x.moveTo(0,i);x.lineTo(512,i);x.stroke()}
+if(band){const h=512*0.95/H,cols=['#0b5f8a','#127aa6','#0e6c97','#1a8cba'];
+for(let i=0;i<512;i+=16)for(let j=0;j<h;j+=16){x.fillStyle=cols[(i/16*7+j/16*3)%4];x.fillRect(i+1,j+1,14,14)}}
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const wall=(len,rotY,px,pz)=>{const t=tileTex(true);t.repeat.set(len/H,1);
+const m=new THREE.Mesh(new THREE.PlaneGeometry(len,H),new THREE.MeshStandardMaterial({map:t,roughness:.5}));
+m.rotation.y=rotY;m.position.set(px,TOP-H/2,pz);m.receiveShadow=true;scene.add(m)};
+wall(PZ1-PZ0,-Math.PI/2,PX1,(PZ0+PZ1)/2);
+wall(PZ1-PZ0,Math.PI/2,PX0,(PZ0+PZ1)/2);
+wall(PX1-PX0,0,(PX0+PX1)/2,PZ0);
+wall(PX1-PX0,Math.PI,(PX0+PX1)/2,PZ1);
+{const t=tileTex(false);t.repeat.set((PX1-PX0)/H,(PZ1-PZ0)/H);
+const f=new THREE.Mesh(new THREE.PlaneGeometry(PX1-PX0,PZ1-PZ0),new THREE.MeshStandardMaterial({map:t,roughness:.6}));
+f.rotation.x=-Math.PI/2;f.position.set((PX0+PX1)/2,-DEPTH,(PZ0+PZ1)/2);f.receiveShadow=true;scene.add(f)}
+const stone=new THREE.MeshStandardMaterial({color:'#d9cdb6',roughness:.9});
+const coping=new THREE.MeshStandardMaterial({color:'#f3eee4',roughness:.8});
+const slab=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)};
+slab(14,.3,46,PX1+7,.2,0,stone);slab(14,.3,46,PX0-7,.2,0,stone);
+slab(PX1-PX0,.3,14,(PX0+PX1)/2,.2,PZ0-7,stone);slab(PX1-PX0,.3,14,(PX0+PX1)/2,.2,PZ1+7,stone);
+slab(.9,.14,PZ1-PZ0+1.8,PX1+.3,.42,0,coping);slab(.9,.14,PZ1-PZ0+1.8,PX0-.3,.42,0,coping);
+slab(PX1-PX0,.14,.9,(PX0+PX1)/2,.42,PZ0-.3,coping);slab(PX1-PX0,.14,.9,(PX0+PX1)/2,.42,PZ1+.3,coping);
+
+const wgeo=new THREE.PlaneGeometry(PX1-PX0,PZ1-PZ0,90,90);wgeo.rotateX(-Math.PI/2);
+const wpos=wgeo.attributes.position,wbase=Float32Array.from(wpos.array);
+const water=new THREE.Mesh(wgeo,new THREE.MeshStandardMaterial({color:'#3cc6da',transparent:true,opacity:.5,roughness:.08,metalness:.15,side:THREE.DoubleSide,depthWrite:false}));
+water.position.set((PX0+PX1)/2,0,(PZ0+PZ1)/2);water.renderOrder=2;scene.add(water);
+
+/* ---------- robot ---------- */
+const robot=new THREE.Group();
+const mats={
+belly:new THREE.MeshStandardMaterial({roughness:.45}),
+accent:new THREE.MeshStandardMaterial({roughness:.5}),
+bristle:new THREE.MeshStandardMaterial({roughness:.8}),
+glow:new THREE.MeshStandardMaterial({emissiveIntensity:.8,roughness:.3}),
+dark:new THREE.MeshStandardMaterial({color:'#06262f',roughness:.7})};
+
+const P=(sx,sy)=>[(sx-400)/100,(sy-280)/100];
+const shape=new THREE.Shape();
+shape.moveTo(...P(400,105));
+shape.bezierCurveTo(...P(470,110),...P(600,190),...P(705,290));
+shape.bezierCurveTo(...P(640,330),...P(520,370),...P(440,405));
+shape.lineTo(...P(400,420));shape.lineTo(...P(360,405));
+shape.bezierCurveTo(...P(280,370),...P(160,330),...P(95,290));
+shape.bezierCurveTo(...P(200,190),...P(330,110),...P(400,105));
+const N=720,bins=new Float32Array(N);
+for(const p of shape.getSpacedPoints(2400)){const a=Math.atan2(p.y,p.x),r=Math.hypot(p.x,p.y);const i=Math.floor((a+Math.PI)/(2*Math.PI)*N)%N;bins[i]=Math.max(bins[i],r)}
+for(let i=0;i<N;i++)if(!bins[i]){let a=i,b=i;while(!bins[(a+N)%N])a--;while(!bins[b%N])b++;const ra=bins[(a+N)%N],rb=bins[b%N];bins[i]=ra+(rb-ra)*(i-a)/(b-a)}
+const Rf=th=>{const f=(th+Math.PI)/(2*Math.PI)*N,i=Math.floor(f),k=f-i;return bins[(i%N+N)%N]*(1-k)+bins[((i+1)%N+N)%N]*k};
+
+const hullGeo=(top,k)=>{const g=new THREE.SphereGeometry(1,160,40,0,Math.PI*2,top?0:Math.PI/2,Math.PI/2);
+const p=g.attributes.position,uv=g.attributes.uv;
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),R=Rf(Math.atan2(z,x));
+const nx=x*R,nz=z*R;p.setXYZ(i,nx,y*k*(1-0.45*r),nz);uv.setXY(i,(nx+3.2)/6.4,(nz+3.2)/6.4)}
+g.computeVertexNormals();return g};
+
+const cv=document.createElement('canvas');cv.width=cv.height=2048;
+const rv=document.createElement('canvas');rv.width=rv.height=1024;
+const tex=new THREE.CanvasTexture(cv);tex.flipY=false;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const rtex=new THREE.CanvasTexture(rv);rtex.flipY=false;
+const BODY=new Path2D('M400,105 C470,110 600,190 705,290 C640,330 520,370 440,405 L400,420 L360,405 C280,370 160,330 95,290 C200,190 330,110 400,105Z');
+const PANELS=new Path2D('M360,182 L165,286 L245,330 L352,360Z M440,182 L635,286 L555,330 L448,360Z');
+const EDGE=new Path2D('M95,290 C200,190 330,110 400,105 C470,110 600,190 705,290');
+const MOUTH=new Path2D('M330,150 Q400,116 470,150 Q400,136 330,150Z');
+const paint=s=>{
+const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle=s.hull;x.fillRect(0,0,2048,2048);
+x.setTransform(3.2,0,0,3.2,-256,128);
+x.fillStyle=s.cell;x.fill(PANELS);
+x.save();x.clip(PANELS);x.strokeStyle=s.grid;x.lineWidth=1.4;
+for(let i=100;i<720;i+=22){x.beginPath();x.moveTo(i,100);x.lineTo(i,420);x.stroke()}
+for(let j=100;j<420;j+=22){x.beginPath();x.moveTo(100,j);x.lineTo(720,j);x.stroke()}
+x.restore();
+x.strokeStyle=s.belly;x.lineWidth=3;x.lineJoin='round';x.stroke(PANELS);
+x.strokeStyle=s.accent;x.lineWidth=11;x.lineCap='round';x.stroke(EDGE);
+x.fillStyle='#06262f';x.fill(MOUTH);
+x.beginPath();x.ellipse(400,262,40,96,0,0,Math.PI*2);x.fillStyle=s.lid;x.fill();x.strokeStyle=s.belly;x.lineWidth=3;x.stroke();
+x.lineWidth=4;x.beginPath();for(const [a,b] of [[220,20],[240,24],[260,24],[280,20]]){x.moveTo(400-b,a);x.lineTo(400+b,a)}x.stroke();
+x.fillStyle=s.glow;x.beginPath();x.arc(400,322,6,0,Math.PI*2);x.fill();
+const r=rv.getContext('2d');r.setTransform(1,0,0,1,0,0);r.fillStyle='#9a9a9a';r.fillRect(0,0,1024,1024);
+r.setTransform(1.6,0,0,1.6,-128,64);r.fillStyle='#242424';r.fill(PANELS);
+tex.needsUpdate=true;rtex.needsUpdate=true};
+
+const topMat=new THREE.MeshStandardMaterial({map:tex,roughnessMap:rtex,roughness:1,metalness:.05});
+const top=new THREE.Mesh(hullGeo(true,0.85),topMat);top.castShadow=true;
+const bot=new THREE.Mesh(hullGeo(false,0.35),mats.belly);bot.castShadow=true;
+robot.add(top,bot);
+robot.updateMatrixWorld(true);
+const ray=new THREE.Raycaster();
+const topY=(x,z)=>{ray.set(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0));const h=ray.intersectObject(top);return h.length?h[0].point.y:0};
+
+const add=(geo,mat,x,y,z,shadow=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;robot.add(m);return m};
+add(new THREE.BoxGeometry(1.0,.12,.5),mats.dark,0,.05,-1.42);
+for(const sx of [-.3,.3]){const y=topY(sx,-1.1);add(new THREE.SphereGeometry(.085,20,12),mats.belly,sx,y-.01,-1.1);add(new THREE.SphereGeometry(.04,12,8),mats.glow,sx*1.03,y+.03,-1.17,false)}
+{const g=new THREE.ConeGeometry(.14,2.3,18);g.rotateX(Math.PI/2);add(g,mats.belly,0,.08,2.45)}
+{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.5,.36);s.lineTo(.58,0);s.lineTo(0,0);
+const g=new THREE.ShapeGeometry(s);g.rotateY(-Math.PI/2);const m=add(g,mats.accent,0,.12,2.0);m.material=mats.accent;
+m.material.side=THREE.DoubleSide}
+add(new THREE.SphereGeometry(.07,14,10),mats.glow,0,.09,3.6,false);
+for(const sx of [-.95,.95]){const g=new THREE.CylinderGeometry(.13,.13,.75,22);g.rotateX(Math.PI/2);add(g,mats.belly,sx,-.3,.55);
+const r=new THREE.TorusGeometry(.13,.035,10,24);add(r,mats.accent,sx,-.3,.94)}
+
+const brushes=[];
+const bristleGeo=new THREE.CylinderGeometry(.013,.013,.24,5);bristleGeo.rotateZ(Math.PI/2);bristleGeo.translate(.34,0,0);
+for(const sx of [-1,1]){const g=new THREE.Group();
+g.add(new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.32,26),mats.belly));
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.05,20),mats.accent);cap.position.y=.18;g.add(cap);
+for(let k=0;k<3;k++)for(let i=0;i<40;i++){const b=new THREE.Mesh(bristleGeo,mats.bristle);b.position.y=-.1+k*.1;b.rotation.y=i/40*Math.PI*2+k*.08;g.add(b)}
+g.children.forEach(c=>c.castShadow=true);
+g.position.set(sx*3.12,0.01,0.1);robot.add(g);brushes.push(g)}
+
+const RPOS=new THREE.Vector3(PX1-3.12-.46,0,1);
+robot.position.copy(RPOS);scene.add(robot);
+sun.target=robot;
+
+/* leaves */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const leafMats=['#5f8f2e','#8a9a35','#a8742c'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+const leaves=[];
+for(let i=0;i<16;i++){let x,z;do{x=PX0+1+rnd()*(PX1-PX0-2);z=PZ0+1+rnd()*(PZ1-PZ0-2)}while(Math.hypot(x-RPOS.x,(z-RPOS.z)*1.3)<4.2);
+const m=new THREE.Mesh(new THREE.SphereGeometry(.14,12,6),leafMats[i%3]);m.scale.set(1,.12,.5);m.rotation.y=rnd()*6;m.position.set(x,.02,z);m.castShadow=true;m.userData.p=rnd()*6;scene.add(m);leaves.push(m)}
+
+/* labels */
+const LABELS=[['Intake mouth',0,.14,-1.62],['Solar wing',-1.7,null,.15],['Tile brush',3.12,.3,.1],['Basket lid',0,null,-.18],['Wall sensors',.3,null,-1.1],['Rudder tail',0,.35,2.7],['Thrusters',-.95,-.36,.55]]
+.map(([t,x,y,z])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;box.appendChild(el);
+return {el,p:new THREE.Vector3(x,y===null?topY(x,z)+.06:y,z)}});
+
+/* views */
+const VIEWS={hero:[[-5.5,3.4,-6.2],[0,0,0]],top:[[0,11.5,1.6],[0,0,0]],side:[[-8.5,.9,.3],[0,0,0]],under:[[-4.6,-1.7,-2.6],[0,-.25,0]]};
+let goal=null;
+const setView=(v,instant)=>{state.view=v;const [c,t]=VIEWS[v];
+goal={pos:RPOS.clone().add(new THREE.Vector3(...c)),tgt:RPOS.clone().add(new THREE.Vector3(...t))};
+if(instant){camera.position.copy(goal.pos);controls.target.copy(goal.tgt);goal=null}
+document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+const setScheme=k=>{state.scheme=k;const s=SCHEMES[k];
+mats.belly.color.set(s.belly);mats.accent.color.set(s.accent);mats.bristle.color.set(s.glow==='#ffffff'?'#bff3fa':s.glow);
+mats.glow.color.set(s.glow);mats.glow.emissive.set(s.glow);paint(s);
+document.querySelectorAll('#schemes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k))};
+const setLabels=on=>{state.labels=on;box.classList.toggle('nolab',!on);$('labels').setAttribute('aria-pressed',on)};
+const setSpin=on=>{state.spin=on;$('spin').setAttribute('aria-pressed',on)};
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+$('schemes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScheme(b.dataset.s)});
+$('labels').addEventListener('click',()=>setLabels(!state.labels));
+$('spin').addEventListener('click',()=>setSpin(!state.spin));
+controls.addEventListener('start',()=>{goal=null});
+
+const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+const ro=new ResizeObserver(fit);ro.observe(box);fit();
+
+const start=d=>{setScheme(SCHEMES[d.scheme]?d.scheme:'reef');setView(VIEWS[d.view]?d.view:'hero',true);setLabels(d.labels??box.clientWidth>600);setSpin(d.spin!==false)};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({...state}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock=new THREE.Clock(),v=new THREE.Vector3();
+const loop=()=>{
+const t=still?0:clock.getElapsedTime();
+for(let i=0;i<wpos.count;i++){const x=wbase[i*3],z=wbase[i*3+2];wpos.setY(i,.035*Math.sin(x*.9+t*1.4)+.025*Math.sin(z*1.3-t*1.1))}
+wpos.needsUpdate=true;water.geometry.computeVertexNormals();
+robot.position.y=.02*Math.sin(t*1.3);robot.rotation.z=.012*Math.sin(t*1.1);robot.rotation.x=.01*Math.sin(t*.9);
+if(state.spin&&!still){brushes[0].rotation.y+=.12;brushes[1].rotation.y-=.12}
+leaves.forEach(l=>{l.position.y=.02+.03*Math.sin(l.position.x*.9+t*1.4);l.rotation.y+=.002*Math.sin(t+l.userData.p)});
+if(goal){camera.position.lerp(goal.pos,.08);controls.target.lerp(goal.tgt,.08);if(camera.position.distanceTo(goal.pos)<.02)goal=null}
+controls.update();
+if(state.labels){const w=box.clientWidth,h=box.clientHeight;
+for(const L of LABELS){v.copy(L.p);robot.localToWorld(v);v.project(camera);
+const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;L.el.style.display=vis?'':'none';
+if(vis)L.el.style.transform='translate('+((v.x+1)/2*w)+'px,'+((1-v.y)/2*h)+'px) translate(-50%,-140%)'}}
+renderer.render(scene,camera);requestAnimationFrame(loop)};
+loop();
+}
+}
+</script>
+</body>
+</html>
