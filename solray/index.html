@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SolRay pool skimmer</title>
+<meta name="claude:search" content="A product concept and build plan for a cordless, solar-charged robot pool skimmer shaped like a stingray that cleans the water surface and scrubs the waterline tile. Includes labeled top-view and cut-away illustrations, a color scheme, a prototype parts list with costs, a build timeline and a startup roadmap. Resembles a hardware startup pitch sheet or product spec.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081a20);--ink:light-dark(#0d2229,#e4f1f3);--mute:light-dark(#47646c,#9fbcc2);
+--panel:light-dark(#e8f6f8,#0f2a32);--line:light-dark(#c9e2e6,#1e3d46);
+--water:light-dark(#06475c,#03303f);--deep:#0b4f5c;--aqua:#2cc7d8;--coral:#ff6a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px;margin-bottom:.3em}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 70% 30%,#0a6f86 0%,var(--water) 60%);color:#eefbfd}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#cfeef3;font-size:17px}
+.figs{display:flex;flex-wrap:wrap;gap:20px 36px;margin:24px 0 8px}
+.figs b{display:block;font:700 clamp(24px,3vw,32px)/1.1 Sora,sans-serif;color:#fff}
+.figs span{color:#a9dde6;font-size:14px}
+.note{font-size:13px;color:var(--mute)}.hero .note{color:#8fcbd6}
+svg{display:block;width:100%;height:auto}
+.br{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+.rip{animation:rip 4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rip{0%{opacity:.5;transform:scale(.92)}100%{opacity:0;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.br,.rip{animation:none}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--aqua)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 40px}
+.cols h3{color:var(--deep)}:root[data-theme=dark] .cols h3{color:var(--aqua)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cols h3{color:var(--aqua)}}
+.alt{background:var(--panel)}
+.wrap{overflow-x:auto}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:20px}
+.sw div{border-radius:14px;padding:70px 16px 14px;color:#fff;font-weight:600}
+.sw small{display:block;font-weight:400;opacity:.85}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Sora,sans-serif;font-size:14px}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border:0;font-size:17px}
+.tl{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.trk{position:relative;height:30px;background:var(--panel);border-radius:6px}
+.alt .trk{background:var(--bg)}
+.bar{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--deep);color:#fff;font-size:13px;padding:0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.bar.hot{background:var(--coral)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(15em + 12px)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.axis{margin-left:0}}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 28px}
+.flow span{background:var(--deep);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px}
+.flow span.c{background:var(--coral)}.flow i{font-style:normal;color:var(--mute);font-weight:700}
+ol.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:22px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;counter-increment:s}
+ol.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:700 19px Sora,sans-serif}
+ol.steps p{margin:0}
+.big{display:flex;flex-wrap:wrap;gap:20px 48px;margin:12px 0 20px}
+.big b{display:block;font:700 clamp(28px,4vw,40px)/1.1 Sora,sans-serif;color:var(--coral)}
+.big span{font-size:14px;color:var(--mute)}
+footer{background:var(--water);color:#cfeef3}
+footer p{font-size:14px}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<div>
+<h1>SolRay: a solar stingray that skims the surface and scrubs the tile line</h1>
+<p>A big, cordless robot that glides on top of the pool, swallowing leaves, bugs and pollen before they sink, and spins brushes against the waterline tile as it follows the walls. Solar panels on its wings recharge it all day, so it never needs to be plugged in.</p>
+<div class="figs">
+<div><b>70 cm</b><span>wingspan</span></div>
+<div><b>50 W</b><span>solar on the wings</span></div>
+<div><b>5 h</b><span>on battery alone</span></div>
+<div><b>$599</b><span>target retail price</span></div>
+</div>
+<p class="note">All figures are design targets for the first prototype, not tested results. SolRay is a working name.</p>
+</div>
+
+<svg viewBox="0 0 800 600" role="img" aria-label="Top view of the SolRay stingray skimmer floating on pool water, with labeled parts">
+<defs>
+<pattern id="cell" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14365c"/><path d="M0 0H22M0 0V22" stroke="#5a8cbc" stroke-width="1.6"/></pattern>
+<linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe2e5"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="none" stroke="#bff3fa" stroke-width="2">
+<ellipse class="rip" cx="400" cy="300" rx="350" ry="215" opacity=".3"/>
+<ellipse cx="400" cy="300" rx="385" ry="250" opacity=".12"/>
+</g>
+<path d="M400,105 C470,110 600,190 705,290 C640,330 520,370 440,405 L400,420 L360,405 C280,370 160,330 95,290 C200,190 330,110 400,105Z" transform="translate(16,26)" fill="#021f29" opacity=".35"/>
+<path d="M390,412 Q396,480 406,548 Q414,480 410,412Z" fill="#0b4f5c"/>
+<path d="M404,496 L428,520 L406,524Z" fill="#ff6a3d"/>
+<circle cx="406" cy="550" r="5" fill="#2cc7d8"/>
+<path d="M400,105 C470,110 600,190 705,290 C640,330 520,370 440,405 L400,420 L360,405 C280,370 160,330 95,290 C200,190 330,110 400,105Z" fill="url(#hull)" stroke="#0b4f5c" stroke-width="3"/>
+<path d="M360,182 L165,286 L245,330 L352,360Z M440,182 L635,286 L555,330 L448,360Z" fill="url(#cell)" stroke="#0b4f5c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M360,182 L165,286 L245,330 L352,360Z M440,182 L635,286 L555,330 L448,360Z" fill="url(#gloss)"/>
+<path d="M95,290 C200,190 330,110 400,105 C470,110 600,190 705,290" fill="none" stroke="#ff6a3d" stroke-width="8" stroke-linecap="round"/>
+<path d="M330,150 Q400,116 470,150 Q400,136 330,150Z" fill="#06262f"/>
+<ellipse cx="400" cy="262" rx="40" ry="96" fill="#f4f7f6" stroke="#0b4f5c" stroke-width="3"/>
+<path d="M380,220H420M376,240H424M376,260H424M380,280H420" stroke="#0b4f5c" stroke-width="3" stroke-linecap="round"/>
+<circle cx="400" cy="320" r="6" fill="#2cc7d8"/>
+<circle cx="370" cy="170" r="9" fill="#0b4f5c"/><circle cx="430" cy="170" r="9" fill="#0b4f5c"/>
+<circle cx="372" cy="168" r="3" fill="#2cc7d8"/><circle cx="432" cy="168" r="3" fill="#2cc7d8"/>
+<g class="br"><circle cx="95" cy="290" r="36" fill="none" stroke="#2cc7d8" stroke-width="9" stroke-dasharray="3 5"/><circle cx="95" cy="290" r="26" fill="#0b4f5c"/><circle cx="95" cy="290" r="9" fill="#ff6a3d"/><path d="M95,268V312M73,290H117" stroke="#2cc7d8" stroke-width="3"/></g>
+<g class="br"><circle cx="705" cy="290" r="36" fill="none" stroke="#2cc7d8" stroke-width="9" stroke-dasharray="3 5"/><circle cx="705" cy="290" r="26" fill="#0b4f5c"/><circle cx="705" cy="290" r="9" fill="#ff6a3d"/><path d="M705,268V312M683,290H727" stroke="#2cc7d8" stroke-width="3"/></g>
+<g stroke="#fff" stroke-width="2" fill="#fff">
+<path d="M400,132V62"/><circle cx="400" cy="132" r="4"/>
+<path d="M434,166L560,118"/><circle cx="434" cy="166" r="4"/>
+<path d="M262,292L140,160"/><circle cx="262" cy="292" r="4"/>
+<path d="M705,330V408"/><circle cx="705" cy="330" r="4"/>
+<path d="M392,330L250,462"/><circle cx="392" cy="330" r="4"/>
+<path d="M410,532L470,560"/><circle cx="410" cy="532" r="4"/>
+</g>
+<g fill="#fff" font-family="Inter,sans-serif" font-size="21" font-weight="600">
+<text x="400" y="50" text-anchor="middle">Wide surface intake mouth</text>
+<text x="566" y="116">Wall + bump sensors</text>
+<text x="24" y="150">Solar wings, 2 × 25 W</text>
+<text x="790" y="434" text-anchor="end">Spinning tile brushes</text>
+<text x="40" y="488">Lift-out debris basket</text>
+<text x="478" y="572">Rudder tail + antenna</text>
+</g>
+</svg>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+<a href="#how">How it works</a><a href="#inside">Inside</a><a href="#colors">Colors</a><a href="#parts">Parts list</a><a href="#power">Power &amp; brains</a><a href="#build">Build plan</a><a href="#startup">Startup roadmap</a>
+</div></nav>
+
+<section class="band" id="how"><div class="in">
+<h2>It does three jobs bottom robots skip</h2>
+<p>Most robot cleaners crawl the floor. Debris starts on the surface, and the grimy scum ring forms right at the waterline. SolRay works exactly there.</p>
+<div class="cols">
+<div><h3>Skims the top</h3><p>The leading edge of the "ray" is one wide mouth sitting at the waterline. An impeller pulls a thin sheet of surface water through it into a fine-mesh basket, then pushes the clean water out the back, which also helps push the robot forward.</p></div>
+<div><h3>Scrubs the tile line</h3><p>When the front sensors see a wall, SolRay turns parallel to it. The wingtip brush on that side spins up while the thrusters lean it gently into the tile, and it circles the whole pool. The brushes sit right at the surface, where the scum line forms.</p></div>
+<div><h3>Charges itself from the sun</h3><p>Flexible solar panels cover both wings. In good sun they cover most of what it uses while skimming, and the battery carries it through clouds and evening. If power gets low, it parks in the sunniest spot it can find and recharges. No cord, no dock.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="inside"><div class="in">
+<h2>Inside, everything heavy sits low and everything electric stays sealed</h2>
+<p>Side cut-away, nose on the left. The hull floats with about 3 cm below the waterline so the mouth stays right at the surface. Foam pods in the wings keep it level, and the battery sits low in the middle for stability.</p>
+<div class="wrap"><svg viewBox="0 0 900 340" style="min-width:560px" role="img" aria-label="Side cut-away of SolRay showing intake, basket, impeller, battery, thrusters and solar skin relative to the waterline">
+<defs>
+<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2cc7d8" stop-opacity=".55"/><stop offset="1" stop-color="#0b6e86" stop-opacity=".9"/></linearGradient>
+<pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e8f6f8"/><path d="M0 0L8 8M8 0L0 8" stroke="#0b4f5c" stroke-width=".8"/></pattern>
+</defs>
+<rect x="0" y="170" width="900" height="170" fill="url(#wat)"/>
+<path d="M0,170H900" stroke="#2cc7d8" stroke-width="2"/>
+<path d="M110,160 C250,92 650,92 800,165 C650,215 250,215 110,160Z" fill="#f4f7f6" stroke="#0b4f5c" stroke-width="3"/>
+<path d="M160,128 C300,94 600,94 760,140" fill="none" stroke="#14365c" stroke-width="10" stroke-linecap="round"/>
+<path d="M110,160 C130,150 140,148 150,148" fill="none" stroke="#ff6a3d" stroke-width="8" stroke-linecap="round"/>
+<path d="M118,160H330V184H150Z" fill="#06262f"/>
+<rect x="330" y="120" width="140" height="80" rx="8" fill="url(#mesh)" stroke="#0b4f5c" stroke-width="3"/>
+<path d="M470,176H500" stroke="#06262f" stroke-width="16"/>
+<circle cx="520" cy="184" r="22" fill="#0b4f5c"/><path d="M520,166V202M502,184H538" stroke="#2cc7d8" stroke-width="4"/>
+<path d="M540,190 Q570,200 590,206" fill="none" stroke="#06262f" stroke-width="14"/>
+<rect x="520" y="126" width="120" height="36" rx="5" fill="#26343a"/>
+<text x="580" y="150" fill="#fff" font-size="15" font-family="Inter,sans-serif" text-anchor="middle">LiFePO4</text>
+<rect x="655" y="138" width="70" height="26" rx="4" fill="#0b4f5c"/>
+<rect x="600" y="206" width="96" height="26" rx="13" fill="#0b4f5c"/><path d="M700,208V230" stroke="#ff6a3d" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="225" cy="190" rx="70" ry="13" fill="#ffd9cc" stroke="#ff6a3d" stroke-width="2"/>
+<g fill="#4c9a3c"><ellipse cx="40" cy="169" rx="14" ry="5"/><ellipse cx="78" cy="168" rx="10" ry="4" transform="rotate(-14 78 168)"/></g>
+<g stroke="#ff6a3d" stroke-width="3" fill="none" stroke-linecap="round"><path d="M20,178H96M86,172L96,178L86,184"/><path d="M750,222H860M850,216L860,222L850,228"/></g>
+<g stroke="currentColor" stroke-width="1.5" fill="currentColor" color="var(--ink)">
+<path d="M150,62L290,108"/><circle cx="290" cy="108" r="3"/>
+<path d="M400,48V118"/><circle cx="400" cy="118" r="3"/>
+<path d="M650,58L600,126"/><circle cx="600" cy="126" r="3"/>
+<path d="M90,292L60,182"/><circle cx="60" cy="182" r="3"/>
+<path d="M240,292L225,203"/><circle cx="225" cy="203" r="3"/>
+<path d="M470,292L515,208"/><circle cx="515" cy="208" r="3"/>
+<path d="M800,292L660,234"/><circle cx="660" cy="234" r="3"/>
+</g>
+<g font-family="Inter,sans-serif" font-size="17" font-weight="600" fill="var(--ink)">
+<text x="20" y="54">Solar panel skin</text>
+<text x="400" y="40" text-anchor="middle">Lift-out basket, 300 µm mesh</text>
+<text x="650" y="50" text-anchor="middle">Battery + electronics, sealed</text>
+<text x="890" y="162" text-anchor="end" fill="#0b6e86">Waterline</text>
+</g>
+<g font-family="Inter,sans-serif" font-size="17" font-weight="600" fill="#fff">
+<text x="20" y="312">Leaves pulled in</text>
+<text x="190" y="312">Foam float pod</text>
+<text x="470" y="312" text-anchor="middle">Impeller pump</text>
+<text x="890" y="312" text-anchor="end">Twin water-jet thrusters</text>
+</g>
+</svg></div>
+</div></section>
+
+<section class="band" id="colors"><div class="in">
+<h2>Color scheme: "Reef" — bright white back, deep-teal belly, coral edges</h2>
+<p>White keeps the hull cool in the sun and makes the dark solar cells look sharp. Deep teal ties it to the water. Coral on the bumper and tail makes it easy to spot in the pool and reads as friendly, not industrial. Use UV-stable ASA plastic so none of it fades.</p>
+<div class="sw">
+<div style="background:#f4f7f6;color:#0d2229;border:1px solid #c9e2e6">Glacier white<small>#F4F7F6 · top hull</small></div>
+<div style="background:#0b4f5c">Deep reef teal<small>#0B4F5C · underside, brushes</small></div>
+<div style="background:#ff6a3d">Coral<small>#FF6A3D · bumper, tail fin</small></div>
+<div style="background:#14365c">Cell blue<small>#14365C · solar wings</small></div>
+<div style="background:#2cc7d8;color:#06262f">Lagoon glow<small>#2CC7D8 · status lights</small></div>
+</div>
+</div></section>
+
+<section class="band alt" id="parts"><div class="in">
+<h2>One working prototype costs roughly $500–$900 in parts</h2>
+<p>Off-the-shelf parts you can order online today. Hull and basket are 3D-printed for the prototype; injection-molded later.</p>
+<table class="stack">
+<thead><tr><th>Part</th><th>What to buy for the prototype</th><th>Qty</th><th>Approx. cost</th></tr></thead>
+<tbody id="bom"></tbody>
+<tfoot><tr><td colspan="3">Total per prototype</td><td>$520–$900</td></tr></tfoot>
+</table>
+<p class="note" style="margin-top:12px">Prices are rough 2026 online estimates. Budget extra for a 3D printer ($300–$800) if you don't have one, and plan to build at least 2–3 prototypes.</p>
+</div></section>
+
+<section class="band" id="power"><div class="in">
+<h2>Power flows one way; one small computer runs everything</h2>
+<h3>Power path</h3>
+<div class="flow"><span class="c">Solar wings</span><i>→</i><span>MPPT charger</span><i>→</i><span>LiFePO4 battery + BMS</span><i>→</i><span>Fuse + 12 V bus</span><i>→</i><span>Thrusters · impeller · brushes</span></div>
+<h3>Control path</h3>
+<div class="flow"><span>Distance + bump sensors, compass/IMU, solar current, motor current</span><i>→</i><span class="c">ESP32-S3 brain</span><i>→</i><span>Motor drivers</span><i>→</i><span>Phone app over Wi-Fi / Bluetooth</span></div>
+<div class="cols">
+<div><h3>Sweep mode</h3><p>Zig-zags the pool using compass heading, bouncing off walls. This is where most of the day is spent.</p></div>
+<div><h3>Tile mode</h3><p>Once or twice a day, follows the wall one full lap with the near-side brush spinning, keeping a steady distance with the side sensors.</p></div>
+<div><h3>Sun-seek mode</h3><p>When the battery drops, it samples solar current in a few spots and parks where the panels read highest.</p></div>
+<div><h3>Basket-full alert</h3><p>When the impeller's current changes and flow drops, the basket is clogged. The app pings you to empty it.</p></div>
+<div><h3>Skimmer-safe</h3><p>Detects the pull of the pool's own skimmer or a return jet by sudden drift and steers away so it never gets stuck.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="build"><div class="in">
+<h2>Build it in six stages over about 20 weeks</h2>
+<p>Test each system alone in a real pool before combining them. The two hardest problems are keeping water out and keeping it level, so tackle those first.</p>
+<div class="tl" id="buildtl"></div>
+<div class="axis"><span>Week 1</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+<ol class="steps" id="buildsteps"></ol>
+</div></section>
+
+<section class="band" id="startup"><div class="in">
+<h2>From garage prototype to shipping product in about 18 months</h2>
+<p>Pool season drives everything: test in summer 2027, take pre-orders in the fall, ship before summer 2028.</p>
+<div class="big">
+<div><b>$5k–$15k</b><span>to reach a working prototype</span></div>
+<div><b>$150–$400k</b><span>tooling, certification and first 500 units</span></div>
+<div><b>≤ $180</b><span>target parts cost at scale for a $599 price</span></div>
+</div>
+<div class="tl" id="roadtl"></div>
+<div class="axis"><span>Jan 2027</span><span>Jul 2027</span><span>Jan 2028</span><span>Jun 2028</span></div>
+<ol class="steps" id="roadsteps"></ol>
+<p class="note" style="margin-top:24px">Cost ranges are planning estimates, not quotes. This is general guidance, not legal or financial advice; talk to a patent attorney and an accountant before filing or raising money.</p>
+</div></section>
+
+<footer class="band"><div class="in">
+<h3>Your first three moves this week</h3>
+<p>1. Search Google Patents and Amazon for solar pool skimmers and buy the best one to take apart. 2. Talk to ten pool owners and two pool-service companies about waterline scrubbing. 3. Build the foam float mock-up and put it in a pool.</p>
+</div></footer>
+
+<script>
+{
+const bom=[
+["Solar panels","Flexible monocrystalline, 25 W, 12 V, cut to wing shape","2","$70–$120"],
+["Battery","12.8 V 10 Ah LiFePO4 pack with built-in BMS (safe, long life)","1","$60–$100"],
+["Solar charger","12 V MPPT charge controller module for LiFePO4","1","$20–$45"],
+["Brain","ESP32-S3 dev board (Wi-Fi + Bluetooth for the app)","1","$10–$20"],
+["Thrusters","Small 12 V brushless underwater thrusters with ESCs","2","$80–$180"],
+["Skimmer impeller","12 V brushless DC water pump, high flow, low head","1","$25–$45"],
+["Brush motors","12 V waterproof geared motors, about 150 rpm","2","$25–$50"],
+["Brushes","3 in nylon rotary cup brushes (soft, tile-safe)","2","$10–$25"],
+["Wall sensors","Waterproof ultrasonic or time-of-flight distance sensors","4","$30–$60"],
+["Bumpers","Sealed hall-effect or magnetic reed bump switches","4","$10–$20"],
+["Compass / IMU","BNO085 9-axis orientation sensor","1","$20–$30"],
+["Power sensing","INA219 current sensors (solar, impeller) + leak sensor","3","$10–$20"],
+["Hull + basket","ASA or PETG filament, 300 µm nylon mesh, closed-cell EVA foam","1 set","$60–$120"],
+["Waterproofing","IP68 cable glands, O-rings, marine epoxy, conformal coating","1 set","$30–$50"],
+["Hardware","316 stainless screws, fuse holder, wire, connectors","1 set","$30–$50"]];
+document.getElementById('bom').innerHTML=bom.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+
+const tl=(id,rows,span)=>document.getElementById(id).innerHTML=rows.map(r=>'<div class="row"><div>'+r[0]+'</div><div class="trk"><div class="bar'+(r[3]?' hot':'')+'" style="left:'+(r[1]/span*100)+'%;width:'+((r[2]-r[1]+1)/span*100)+'%"></div></div></div>').join('');
+const steps=(id,rows)=>document.getElementById(id).innerHTML=rows.map(r=>'<li><div><h3>'+r[0]+'</h3><p>'+r[1]+'</p></div></li>').join('');
+
+const build=[
+["Float + stability mock-up",0,2,1,"Cut the ray shape from foam board, add weights where the battery and motors will go, and float it. Make sure it sits level, the mouth sits at the waterline, and it doesn't flip when you push a wing down."],
+["Drive test bed",2,5,0,"Mount the two thrusters on a simple hull and drive it by RC. Learn how fast it turns, how it handles wind, and how much power it draws."],
+["Skimming system",5,9,1,"Build the intake, basket and impeller. Test with real leaves, grass, bugs and pollen. Tune the mouth height and flow until it grabs debris without pushing it away."],
+["Tile brushes + wall following",8,12,0,"Add the wingtip brushes and side sensors. Program wall following and check the brush actually removes the scum line without scratching tile."],
+["Solar + power system",10,14,0,"Wire panels, charger, battery and fuse. Log a full sunny day and a cloudy day to see real runtime."],
+["Seal + 30-day soak test",14,19,1,"Close everything up and leave it running in a real pool, chlorine and saltwater, for a month. Fix every leak and every stuck situation it finds."]];
+tl('buildtl',build,20);steps('buildsteps',build.map(r=>[r[0],r[4]]));
+
+const road=[
+["Validate the idea",0,1,1,"Interview 30–50 pool owners and 5–10 pool-service companies. Buy and tear down existing solar skimmers (Betta, Aiper Surfer and Beatbot iSkim are about the best known) so you know exactly what they lack. Your hook is tile scrubbing in a surface robot; confirm people will pay for it."],
+["Protect + set up",1,2,0,"Search patents, then file a provisional patent before showing it publicly (USPTO filing fee is about $65–$325 depending on business size; an attorney adds $2k–$5k). Run a trademark search on the name, form an LLC, get an EIN and a business bank account. Use NDAs with freelancers."],
+["Working prototype",1,5,1,"Follow the build plan above. Hire freelance help where you're stuck: a mechanical engineer with waterproofing experience and a firmware developer. University engineering capstone programs are a cheap option."],
+["Beta test in 10 real pools",5,7,0,"Lend prototypes to friends and pool-service customers over summer 2027. Film everything: before-and-after waterline videos are your best marketing."],
+["Industrial design + DFM",7,9,0,"Hire an industrial design firm to turn the prototype into a manufacturable, good-looking product, and get quotes from contract manufacturers."],
+["Pre-orders",9,11,1,"Launch on Kickstarter or Indiegogo with the real beta footage, or take deposits on your own site. Pre-orders prove demand and help fund tooling. Pitch hardware angels and accelerators with that traction."],
+["Tooling + certification",10,13,0,"Pay for injection molds and get certified: FCC (use a pre-certified Wi-Fi module to cut cost), UN38.3 battery shipping tests, and the pool-equipment safety standard a lab like UL or Intertek tells you applies. Plan for California Prop 65 labeling."],
+["Pilot run + ship",14,17,1,"Build 100–500 units, ship to backers, then open sales on your site, Amazon and through pool-supply stores and pool-service partners before summer."]];
+tl('roadtl',road,18);steps('roadsteps',road.map(r=>[r[0],r[4]]));
+}
+</script>
+</body>
+</html>
