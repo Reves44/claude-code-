@@ -5,84 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUR Nutrition Story</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --mint:#5be0a8; --mint-deep:#1fae74; --ink:#0c0f14; --ink-2:#141a22;
-    --text:#ffffff; --muted:#b9c4d3;
+    --hot:#ff2e63; --fire:#ff7a00; --volt:#ffd400; --ink:#0a0a10; --ink-2:#12121c;
+    --text:#ffffff; --muted:#d6d6e4;
+    --heat:linear-gradient(100deg, var(--hot) 0%, var(--fire) 55%, var(--volt) 100%);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{height:100%;}
   body{
     background:var(--ink);color:var(--text);
     font-family:'Inter','Helvetica Neue',Arial,sans-serif;
-    display:flex;align-items:center;justify-content:center;
-    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
   }
-  /* 9:16 story canvas; scales to fit the screen */
   .story{
-    position:relative;
-    height:min(100vh, calc(100vw * 16 / 9));
-    aspect-ratio:9/16;
-    border-radius:clamp(0px, 2vh, 24px);
-    overflow:hidden;background:var(--ink-2);
-    box-shadow:0 30px 80px rgba(0,0,0,.6);
-    container-type:size;
+    position:relative;height:min(100vh, calc(100vw * 16 / 9));aspect-ratio:9/16;
+    border-radius:clamp(0px, 2vh, 24px);overflow:hidden;background:var(--ink-2);
+    box-shadow:0 30px 80px rgba(0,0,0,.6);container-type:size;
     user-select:none;-webkit-user-select:none;
   }
   body.export .story{border-radius:0;box-shadow:none;}
   body.export .bars,body.export .hint{display:none;}
 
-  /* Instagram-style segmented progress */
   .bars{position:absolute;top:2cqh;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:20;}
   .bar{flex:1;height:.45cqh;min-height:2px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;}
   .bar i{display:block;height:100%;width:0;background:#fff;}
   .bar.done i{width:100%;}
 
-  .frame{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none;}
+  .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none;}
   .frame.active{opacity:1;}
 
-  /* full-bleed screenshot frames */
+  /* headline type */
+  .display{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;font-weight:400;line-height:.92;letter-spacing:.1cqw;}
+  .display em{font-style:normal;background:var(--heat);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 3cqw rgba(255,60,90,.45));}
+
+  /* screenshot frames */
   .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .shade{position:absolute;inset:0;background:
-    linear-gradient(180deg, rgba(12,15,20,.75) 0%, rgba(12,15,20,0) 26%, rgba(12,15,20,0) 40%, rgba(12,15,20,.92) 60%, rgba(12,15,20,.98) 100%);}
-  .top-tag{
-    position:absolute;top:5.5cqh;left:6cqw;display:flex;align-items:center;gap:2cqw;
-    font-weight:800;font-size:3.3cqw;letter-spacing:.5cqw;
-  }
-  .logo{width:7cqw;height:7cqw;border-radius:2cqw;background:linear-gradient(135deg,var(--mint),var(--mint-deep));
-    display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:3.6cqw;letter-spacing:0;}
-  .copy{position:absolute;left:7cqw;right:7cqw;bottom:9cqh;}
-  .step{display:inline-block;background:var(--mint);color:var(--ink);font-weight:800;
-    font-size:3cqw;padding:.8cqw 2.6cqw;border-radius:99px;margin-bottom:2.2cqh;letter-spacing:.2cqw;}
-  .copy h2{font-size:10cqw;line-height:1.02;font-weight:900;letter-spacing:-.3cqw;margin-bottom:1.6cqh;}
-  .copy h2 em{font-style:normal;color:var(--mint);}
-  .copy p{font-size:4.3cqw;line-height:1.35;color:var(--muted);font-weight:400;}
+    linear-gradient(180deg, rgba(10,10,16,.75) 0%, rgba(10,10,16,0) 22%, rgba(10,10,16,0) 38%, rgba(10,10,16,.9) 58%, rgba(10,10,16,.98) 100%);}
+  .glow{position:absolute;left:-20cqw;right:-20cqw;bottom:-10cqh;height:45cqh;
+    background:radial-gradient(50% 50% at 50% 60%, rgba(255,46,99,.38), transparent 70%);}
+  .top-tag{position:absolute;top:5.5cqh;left:6cqw;display:flex;align-items:center;gap:2cqw;
+    font-weight:900;font-size:3.3cqw;letter-spacing:.5cqw;}
+  .logo{width:7.5cqw;height:7.5cqw;border-radius:2cqw;background:var(--heat);
+    display:grid;place-items:center;color:#fff;font-family:'Anton',sans-serif;font-size:4.4cqw;letter-spacing:0;
+    box-shadow:0 0 4cqw rgba(255,60,90,.6);}
+  .copy{position:absolute;left:7cqw;right:7cqw;bottom:8.5cqh;}
+  .step{display:inline-block;background:var(--heat);color:#fff;font-weight:900;font-size:3.4cqw;
+    padding:1cqw 3cqw;border-radius:1.6cqw;margin-bottom:2.4cqh;letter-spacing:.4cqw;
+    transform:rotate(-3deg);box-shadow:0 1.5cqw 5cqw rgba(255,46,99,.5);}
+  .copy h2{font-size:15cqw;margin-bottom:2cqh;}
+  .copy p{font-size:4.4cqw;line-height:1.38;color:var(--muted);font-weight:600;}
 
-  /* hook + CTA frames */
+  /* hook + CTA */
   .solid{background:
-    radial-gradient(120% 70% at 80% 10%, rgba(91,224,168,.35), transparent 60%),
-    radial-gradient(90% 60% at 0% 100%, rgba(31,174,116,.35), transparent 60%),
+    radial-gradient(90% 55% at 100% 0%, rgba(255,46,99,.55), transparent 60%),
+    radial-gradient(80% 50% at 0% 100%, rgba(255,122,0,.45), transparent 60%),
     var(--ink);}
-  .center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8cqw;}
-  .kicker{color:var(--mint);font-weight:800;font-size:3.6cqw;letter-spacing:.8cqw;margin-bottom:3cqh;}
-  .huge{font-size:14cqw;line-height:.98;font-weight:900;letter-spacing:-.5cqw;}
-  .huge em{font-style:normal;color:var(--mint);}
-  .sub{margin-top:3cqh;font-size:4.6cqw;line-height:1.4;color:var(--muted);}
-  .plates{position:absolute;right:-12cqw;top:10cqh;font-size:40cqw;opacity:.12;transform:rotate(-12deg);}
-  .poll{margin-top:5cqh;background:rgba(255,255,255,.95);color:var(--ink);border-radius:3cqw;padding:3cqw;
-    box-shadow:0 2cqw 6cqw rgba(0,0,0,.35);}
-  .poll b{display:block;text-align:center;font-size:4.2cqw;margin-bottom:2cqw;}
+  .stripes{position:absolute;inset:-20%;opacity:.07;
+    background:repeating-linear-gradient(-35deg, #fff 0 1.2cqw, transparent 1.2cqw 5cqw);}
+  .center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7cqw;}
+  .kicker{display:inline-flex;align-self:flex-start;gap:1.6cqw;align-items:center;background:#fff;color:var(--ink);
+    font-weight:900;font-size:3.4cqw;letter-spacing:.5cqw;padding:1.2cqw 3cqw;border-radius:99px;margin-bottom:3cqh;
+    transform:rotate(-2deg);}
+  .huge{font-size:21cqw;}
+  .huge.cta{font-size:17.5cqw;}
+  .sub{margin-top:3cqh;font-size:4.8cqw;line-height:1.38;color:var(--muted);font-weight:600;}
+  .sub b{color:#fff;}
+  .poll{margin-top:4.5cqh;background:#fff;color:var(--ink);border-radius:3cqw;padding:3cqw;
+    box-shadow:0 2cqw 8cqw rgba(255,46,99,.45);transform:rotate(1.5deg);}
+  .poll b{display:block;text-align:center;font-size:4.4cqw;font-weight:900;margin-bottom:2cqw;}
   .poll .opts{display:flex;gap:2cqw;}
-  .poll span{flex:1;text-align:center;font-weight:800;font-size:4cqw;padding:2.4cqw;border-radius:2cqw;background:#eef1f5;}
-  .poll span:first-child{background:var(--mint);}
-  .cta-btn{margin-top:5cqh;align-self:flex-start;display:flex;align-items:center;gap:2cqw;
-    background:#fff;color:var(--ink);font-weight:900;font-size:4.8cqw;padding:3cqw 6cqw;border-radius:99px;
-    box-shadow:0 2cqw 6cqw rgba(0,0,0,.35);}
-  .cta-btn svg{width:4.6cqw;height:4.6cqw;}
-  .perks{margin-top:4cqh;display:grid;gap:1.6cqh;font-size:4.2cqw;font-weight:600;}
-  .perks div::before{content:"✓";color:var(--mint);font-weight:900;margin-right:2.4cqw;}
-  .handle{position:absolute;bottom:6cqh;left:8cqw;right:8cqw;text-align:center;color:var(--muted);font-size:3.4cqw;}
+  .poll span{flex:1;text-align:center;font-weight:900;font-size:4.4cqw;padding:2.6cqw;border-radius:2cqw;background:#f0f0f5;}
+  .poll span:first-child{background:var(--heat);color:#fff;}
+  .cta-btn{margin-top:4.5cqh;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:2.4cqw;
+    background:var(--heat);color:#fff;font-weight:900;font-size:5.4cqw;letter-spacing:.3cqw;padding:3.6cqw 6cqw;border-radius:99px;
+    box-shadow:0 0 6cqw rgba(255,46,99,.6);}
+  .cta-btn svg{width:5.2cqw;height:5.2cqw;}
+  .perks{margin-top:3.5cqh;display:grid;gap:1.4cqh;font-size:4.5cqw;font-weight:800;}
+  .perks div{display:flex;align-items:center;gap:2.6cqw;}
+  .perks i{font-style:normal;font-size:5cqw;width:6cqw;text-align:center;}
+  .handle{position:absolute;bottom:6cqh;left:7cqw;right:7cqw;text-align:center;color:#fff;font-weight:800;font-size:3.8cqw;letter-spacing:.3cqw;}
+
+  /* entrance motion (interactive preview only) */
+  @keyframes pop{0%{opacity:0;transform:translateY(4cqh) scale(.96);}100%{opacity:1;transform:none;}}
+  body:not(.export) .frame.active .anim{animation:pop .55s cubic-bezier(.2,.9,.3,1.2) both;}
+  body:not(.export) .frame.active .anim:nth-child(2){animation-delay:.08s;}
+  body:not(.export) .frame.active .anim:nth-child(3){animation-delay:.16s;}
+  body:not(.export) .frame.active .anim:nth-child(4){animation-delay:.24s;}
+  body:not(.export) .frame.active .anim:nth-child(5){animation-delay:.32s;}
 
   .hint{position:absolute;bottom:1.6cqh;left:0;right:0;text-align:center;font-size:2.6cqw;color:rgba(255,255,255,.5);z-index:20;}
   .tap{position:absolute;top:0;bottom:0;z-index:15;}
@@ -96,91 +109,92 @@
 
   <!-- 1. Hook -->
   <section class="frame solid">
-    <div class="plates">💪</div>
+    <div class="stripes"></div>
     <div class="center">
-      <div class="kicker">MUR NUTRITION</div>
-      <div class="huge">Food. Workouts. <em>Your crew.</em></div>
-      <div class="sub">One app to track what you eat, log every workout and keep your crew accountable. Tap through 👉</div>
-      <div class="poll"><b>What's your goal right now?</b><div class="opts"><span>Lose fat</span><span>Build muscle</span></div></div>
+      <div class="kicker anim">⚡ MUR NUTRITION</div>
+      <div class="huge display anim">Eat.<br>Train.<br><em>Dominate.</em></div>
+      <div class="sub anim">Food, workouts and <b>your whole crew</b> in one app. Tap in 👉</div>
+      <div class="poll anim"><b>What are you chasing?</b><div class="opts"><span>Shred 🔥</span><span>Bulk 💪</span></div></div>
     </div>
   </section>
 
   <!-- 2. Scanner -->
   <section class="frame">
     <img class="shot" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3FCEN7gS8xe7dbLQccadSITBqxJ/52103268-784c-4a11-97e3-1c784235a38d.png" alt="MUR Nutrition food scanner screen">
-    <div class="shade"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="top-tag"><div class="logo">M</div>MUR NUTRITION</div>
     <div class="copy">
-      <div class="step">STEP 1 · SCAN</div>
-      <h2>Snap it. <em>Know it.</em></h2>
-      <p>Take a photo or scan a barcode and get the full nutrition breakdown in seconds.</p>
+      <div class="step anim">01 · SCAN</div>
+      <h2 class="display anim">Point. Snap.<br><em>Done.</em></h2>
+      <p class="anim">Scan any meal or barcode and get the full breakdown in seconds. No guessing. No math.</p>
     </div>
   </section>
 
   <!-- 3. Workout log -->
   <section class="frame">
     <img class="shot" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3FCEN7gS8xe7dbLQccadSITBqxJ/c5229765-4fb5-489b-a50f-072c82ee9c48.png" alt="MUR Nutrition workout log screen">
-    <div class="shade"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="top-tag"><div class="logo">M</div>MUR NUTRITION</div>
     <div class="copy">
-      <div class="step">STEP 2 · TRAIN</div>
-      <h2>Every lift, <em>logged.</em></h2>
-      <p>Track sets, reps and weight for every exercise, from bench press to farmer's walks.</p>
+      <div class="step anim">02 · LIFT</div>
+      <h2 class="display anim">Every rep<br><em>counts.</em></h2>
+      <p class="anim">Log sets, reps and weight for every lift. Then watch your numbers climb.</p>
     </div>
   </section>
 
   <!-- 4. Guided form -->
   <section class="frame">
     <img class="shot" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3FCEN7gS8xe7dbLQccadSITBqxJ/88efeb9f-414d-4c9f-b173-98a819644d09.png" alt="MUR Nutrition guided exercise screen">
-    <div class="shade"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="top-tag"><div class="logo">M</div>MUR NUTRITION</div>
     <div class="copy">
-      <div class="step">STEP 3 · FORM</div>
-      <h2>Train with <em>perfect form.</em></h2>
-      <p>Guided exercise demos show you exactly how to move, rep after rep.</p>
+      <div class="step anim">03 · FORM</div>
+      <h2 class="display anim">Move like<br>a <em>pro.</em></h2>
+      <p class="anim">Guided demos show you perfect form on every single rep.</p>
     </div>
   </section>
 
   <!-- 5. Progress -->
   <section class="frame">
     <img class="shot" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3FCEN7gS8xe7dbLQccadSITBqxJ/e4843e69-f27f-4048-8bd3-589e67e45b26.png" alt="MUR Nutrition progress tracking screen">
-    <div class="shade"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="top-tag"><div class="logo">M</div>MUR NUTRITION</div>
     <div class="copy">
-      <div class="step">STEP 4 · PROGRESS</div>
-      <h2>Watch the <em>results</em> add up.</h2>
-      <p>Log your weight and see your journey to your goal, week by week.</p>
+      <div class="step anim">04 · RESULTS</div>
+      <h2 class="display anim">Proof it's<br><em>working.</em></h2>
+      <p class="anim">Track your weight and see every pound of progress, week after week.</p>
     </div>
   </section>
 
   <!-- 6. Coach Hub -->
   <section class="frame">
     <img class="shot" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3FCEN7gS8xe7dbLQccadSITBqxJ/45ce30be-39b5-43db-97e6-cf298381f13a.png" alt="MUR Nutrition Coach Hub screen">
-    <div class="shade"></div>
+    <div class="shade"></div><div class="glow"></div>
     <div class="top-tag"><div class="logo">M</div>MUR NUTRITION</div>
     <div class="copy">
-      <div class="step">BONUS · COACH HUB</div>
-      <h2>Better <em>together.</em></h2>
-      <p>Create groups, add your crew and keep each other accountable.</p>
+      <div class="step anim">05 · CREW</div>
+      <h2 class="display anim">Squad up.<br><em>Level up.</em></h2>
+      <p class="anim">Build your crew, push each other and make sure nobody skips leg day.</p>
     </div>
   </section>
 
   <!-- 7. CTA -->
   <section class="frame solid">
+    <div class="stripes"></div>
     <div class="center">
-      <div class="kicker">EAT. TRAIN. TOGETHER.</div>
-      <div class="huge">Your whole routine, <em>one app.</em></div>
-      <div class="perks">
-        <div>Instant food scanning</div>
-        <div>Workout logging + guided form</div>
-        <div>Progress tracking + coach groups</div>
+      <div class="kicker anim">🔥 EAT · TRAIN · TOGETHER</div>
+      <div class="huge cta display anim">Start your<br><em>glow-up.</em></div>
+      <div class="perks anim">
+        <div><i>📸</i>Scan any meal in seconds</div>
+        <div><i>🏋️</i>Log every lift + perfect form</div>
+        <div><i>👊</i>Train with your crew</div>
       </div>
-      <div class="cta-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-        Download MUR
+      <div class="cta-btn anim">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        GET MUR FREE
       </div>
     </div>
-    <div class="handle">Link in bio · Free to start</div>
+    <div class="handle">LINK IN BIO 🔗</div>
   </section>
 
   <div class="tap prev" id="prev"></div>
@@ -195,8 +209,7 @@
   frames.forEach(() => { const b = document.createElement('div'); b.className = 'bar'; b.appendChild(document.createElement('i')); barsEl.appendChild(b); });
   const bars = [...barsEl.children];
 
-  const params = new URLSearchParams(location.search);
-  const exportFrame = params.get('frame');
+  const exportFrame = new URLSearchParams(location.search).get('frame');
   let i = 0, start = 0, elapsed = 0, paused = false;
 
   function show(n){
