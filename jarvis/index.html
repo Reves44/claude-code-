@@ -104,7 +104,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <form id="ask"><input id="q" autocomplete="off" aria-label="Ask Jarvis" placeholder="Ask, or say what to add"><button class="solid" id="send">Send</button></form>
     <p id="michint" style="font-size:14px" hidden>To talk here, tap the box and use the microphone on your keyboard. Jarvis still answers out loud.</p>
     <div class="set">
-      <label>Voice <select id="voice"><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
+      <label>Voice <select id="voice"><option value="british">British butler</option><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
       <label><input type="checkbox" id="aloud" checked>Speak replies</label>
       <label><input type="checkbox" id="chime" checked>Say reminders while open</label>
     </div>
@@ -277,13 +277,27 @@ function drawComs(){if(!ig.comments.length){$('coms').replaceChildren(el('li',{}
 
 /* voice */
 let spoke=0;
-async function say(text){if(!text)return;const my=++spoke;state('speaking');
-  try{if(tts)await tts.speak(text.slice(0,2000),{voice:$('voice').value,language:'en'});
-    else if('speechSynthesis'in window)await new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.onend=u.onerror=r;speechSynthesis.speak(u)})}catch(e){console.warn('voice',e?.code)}
+/* British male voice from the viewer's own device; falls back to a Claude voice where there is none */
+const SS=window.speechSynthesis;let primed=false;
+const brit=()=>{const v=(SS?.getVoices()||[]).filter(x=>/^en[-_]GB/i.test(x.lang));
+  for(const n of[/daniel.*(enhanced|premium)/i,/ryan/i,/arthur/i,/daniel/i,/oliver|george|thomas/i,/uk english male/i])for(const x of v)if(n.test(x.name))return x;
+  return v.find(x=>/\bmale\b/i.test(x.name))||null};
+SS?.getVoices();
+addEventListener('click',()=>{if(primed||!SS)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch{}},true);
+async function speakBrit(text,my){const v=brit();if(!v)return false;SS.cancel();
+  for(const[i,part]of(text.match(/[^.!?]+[.!?]*["\u201d]?\s*/g)||[text]).entries()){if(my!==spoke)return true;
+    const ok=await new Promise(res=>{const u=new SpeechSynthesisUtterance(part.trim()||' ');u.voice=v;u.lang='en-GB';u.pitch=.88;u.rate=1;let on=false;
+      const t=setTimeout(()=>{if(!on){SS.cancel();res(false)}},3000);u.onstart=()=>{on=true};u.onend=()=>{clearTimeout(t);res(true)};u.onerror=()=>{clearTimeout(t);res(on||my!==spoke)};SS.speak(u)});
+    if(!ok&&i===0)return false}
+  return true}
+async function say(text){if(!text)return;const my=++spoke,pick=$('voice').value;state('speaking');
+  try{const done=(pick==='british'||!tts)&&await speakBrit(text,my);
+    if(!done&&my===spoke){if(tts)await tts.speak(text.slice(0,2000),{voice:pick==='british'?'rounded':pick,language:'en'});
+      else if(SS)await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.onend=u.onerror=res;SS.speak(u)})}}catch(e){console.warn('voice',e?.code)}
   if(my===spoke&&document.body.dataset.state==='speaking')state('idle')}
 function hush(){spoke++;try{tts?.stop()}catch{}try{speechSynthesis.cancel()}catch{}ctl?.abort();if(!busy)state('idle')}
 $('stop').onclick=hush;
-$('voice').value=store.get('voice','rounded');$('voice').onchange=()=>{store.set('voice',$('voice').value);say('This is how I sound now.')};
+$('voice').value=store.get('voice','british');$('voice').onchange=()=>{store.set('voice',$('voice').value);say('At your service. This is how I sound now.')};
 for(const k of['aloud','chime']){$(k).checked=store.get(k,true);$(k).onchange=()=>store.set(k,$(k).checked)}
 
 /* conversation */
@@ -308,7 +322,7 @@ const context=()=>JSON.stringify({now_new_york:day()+' '+hm(),weekday:nice(day()
   instagram:{followers:ig.profile?.followers_count,daily:ig.daily,posts_30_days:ig.posts?.slice(0,20).map(p=>({date:String(p.timestamp).slice(0,10),type:p.media_type,caption:(p.media_caption||'').slice(0,160),views:p.media_views,reach:p.media_reach,likes:p.media_like_count,comments:p.media_comments_count,shares:p.media_shares,saves:p.media_saved})),unanswered_comments:ig.comments?.slice(0,20).map(c=>({from:c.comment_username,text:c.comment_text}))},
   contest:{details:plan,status:contestWhen(),still_to_do:steps().filter(x=>!x.ok).map(x=>x.t),posts:contestPosts().map(p=>({date:String(p.timestamp).slice(0,10),views:p.media_views,reach:p.media_reach,likes:p.media_like_count}))},whats_new:mirror?.updates,
   next_story:mirror?.story_next,recent_stories:mirror?.stories_recent,creators:mirror?.outreach,trending_formats:mirror?.trends});
-const RULES=`You are Jarvis, the voice assistant for Reeves, founder of MUR Nutrition, who runs the Instagram account @mur_nutrition. Manner: calm, precise, lightly dry, never gushing. Do not call them sir or ma'am.
+const RULES=`You are Jarvis, the voice assistant for Reeves, founder of MUR Nutrition, who runs the Instagram account @mur_nutrition. Manner: a calm, courteous British butler: precise, lightly dry, never gushing, British phrasing with American spelling in anything written for Instagram. Do not call them sir or ma'am.
 Your reply is read aloud: plain spoken sentences, usually one to four, no markdown, lists, emoji or links. Answer the question first. Use only numbers from DATA, and say when something isn't there. Today's figures are partial.
 MUR Nutrition really does: food scan by photo or barcode (calories, protein, carbs, fats, fiber, sugar, iron), daily goals, workout builder and logging (weight, sets, reps, time, runs), weekly chart, Coach Hub for coaches and athletes, 7-day free trial, App Store. Never claim other features.
 When asked for a caption, script, hook, comment or message, put the finished text in show_draft and just say in one sentence that it's on screen.
