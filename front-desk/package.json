@@ -1,0 +1,9 @@
+{
+  "name": "front-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Virtual receptionist and lead desk for client companies in any industry",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
