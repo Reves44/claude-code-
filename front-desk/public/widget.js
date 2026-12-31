@@ -1,7 +1,7 @@
-// <script src="https://YOUR-SITE/widget.js" data-company="company-name" data-color="#2b3fc4" defer></script>
+// <script src="https://YOUR-SITE/widget.js" data-company="company-name" data-color="#0b5d63" defer></script>
 (() => {
   const me = document.currentScript; if (!me || !me.dataset.company) return;
-  const origin = new URL(me.src).origin, color = /^#[0-9a-f]{6}$/i.test(me.dataset.color || '') ? me.dataset.color : '#2b3fc4';
+  const origin = new URL(me.src).origin, color = /^#[0-9a-f]{6}$/i.test(me.dataset.color || '') ? me.dataset.color : '#0b5d63';
   const v = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), ink = v[0] * .299 + v[1] * .587 + v[2] * .114 > 150 ? '#111' : '#fff';
   const label = me.dataset.label || 'Chat with us', side = me.dataset.side === 'left' ? 'left' : 'right';
   const go = () => {

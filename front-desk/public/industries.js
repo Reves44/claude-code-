@@ -95,7 +95,7 @@ export function companyFrom(key, extra = {}) {
   return {
     name: t.sample, industry: t.key, visit: t.visit, onsite: t.onsite, services: [...t.services],
     questions: t.questions.map(q => ({ ...q, options: [...q.options] })), faqs: t.faqs.map(f => ({ ...f })),
-    urgent: [...t.urgent], urgentMsg: t.urgentMsg, hours, timezone: 'America/New_York', color: '#2b3fc4',
+    urgent: [...t.urgent], urgentMsg: t.urgentMsg, hours, timezone: 'America/New_York', color: '#0b5d63',
     phone: '', email: '', address: '', area: '', greeting: '',
     pricing: 'Prices depend on what you need. The team will go over the cost with you before anything is scheduled.',
     webhook: '', active: true, ...extra,

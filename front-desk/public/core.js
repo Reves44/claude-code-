@@ -55,7 +55,7 @@ export function createCore(store, { onLead = () => {}, clock = () => new Date() 
       questions: arr(x.questions).map(q => ({ label: str(q.label, 40) || str(q.ask, 40), ask: str(q.ask, 200), options: arr(q.options).map(o => str(o, 60)).filter(Boolean).slice(0, 8) })).filter(q => q.ask).slice(0, 8),
       faqs: arr(x.faqs).map(f => ({ q: str(f.q, 200), a: str(f.a, 600) })).filter(f => f.q && f.a).slice(0, 40),
       urgent: arr(x.urgent).map(u => str(u, 40)).filter(Boolean).slice(0, 40), urgentMsg: str(x.urgentMsg, 500), pricing: str(x.pricing, 500) || companyFrom('other').pricing,
-      color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#2b3fc4', phone: str(x.phone, 30), email: str(x.email, 120), address: str(x.address), area: str(x.area), greeting: str(x.greeting, 300), active: x.active !== false,
+      color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#0b5d63', phone: str(x.phone, 30), email: str(x.email, 120), address: str(x.address), area: str(x.area), greeting: str(x.greeting, 300), active: x.active !== false,
     };
   }
   const leadRow = l => ({ ...l, company: store.get('companies', l.companyId)?.name || 'Deleted company' });
@@ -116,7 +116,7 @@ export function createCore(store, { onLead = () => {}, clock = () => new Date() 
         ['dental', '#0b7a6b', 'Marcus Lee', ['Cleaning and exam', 'New', 'Yes', '', '555-010-0177', 'marcus@example.com', 'First available', 'No, that is all'], 5, 'new', 0],
         ['law', '#5b2a3c', 'Priya Raman', ['Estate planning', 'No', 'None', '', '555-010-0118', 'Skip', 'First available', 'We would like wills for two people'], 26, 'contacted', 0],
         ['salon', '#a8432a', 'Jo Castellano', ['Color', 'No preference', 'Long', '', '555-010-0163', 'Skip', 'First available', 'No, that is all'], 30, 'booked', 0],
-        ['roofing', '#2b3fc4', 'Sam Okafor', ['Roof replacement', 'House', 'Over 20 years', '', '555-010-0109', 'sam@example.com', '77 Birch Lane', 'First available', 'No, that is all'], 74, 'won', 9800],
+        ['roofing', '#0b5d63', 'Sam Okafor', ['Roof replacement', 'House', 'Over 20 years', '', '555-010-0109', 'sam@example.com', '77 Birch Lane', 'First available', 'No, that is all'], 74, 'won', 9800],
         ['catering', '#7a5a00', 'Elena Brooks', ['Corporate lunch', '25 to 75', 'March 12', '', '555-010-0135'], 98, 'new', 0]];
       for (const [k, color, name, says, ago, status, value] of S) {
         const c = { ...cleanCompany(companyFrom(k, { color, phone: '555-010-0100' })), sample: true }; store.put('companies', c);

@@ -15,6 +15,15 @@ const opts = (xs, v) => xs.map(([k, n]) => `<option value="${esc(k)}"${k === v ?
 const industryOpts = v => GROUPS.map(g => `<optgroup label="${esc(g)}">${opts(INDUSTRIES.filter(i => i.group === g).map(i => [i.key, i.name]), v)}</optgroup>`).join('');
 const link = { chat: s => PREVIEW ? `#chat-${s}` : `/c/${s}`, portal: t => PREVIEW ? `#portal-${t}` : `/portal/${t}` };
 
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  overview: svg('<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>'), leads: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>'),
+  companies: svg('<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2M17 13h.01M17 17h.01"/>'), inquiries: svg('<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>'),
+  workspace: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>'), home: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'), out: svg('<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>'),
+  ask: svg('<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>'), alert: svg('<path d="M12 3 2.500 20h19zM12 10v4M12 17h.01"/>'), day: svg('<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'), done: svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'),
+};
+const brandLink = b => `<a class="brand" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#13808a"/><path d="M7 20h16M9 17a6 6 0 0 1 12 0zM15 11V9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(b)}</a>`;
+
 // ---- one call() for both homes: the server, or this browser in the preview ----
 let call;
 if (PREVIEW) {
@@ -57,29 +66,29 @@ function mountChat(el, { name, sub, color, phone, start, send, onChange = () => 
 let trade = 'roofing';
 async function landing(anchor) {
   const [b, s] = await Promise.all([call('brand'), call('session')]);
-  app.innerHTML = `${PREVIEW ? '<div class="note"><p>Preview with made-up companies and people. Whatever you type stays in this browser and is not sent to anyone.</p></div>' : ''}
-  <header class="top wrap row"><a class="brand grow" href="#home">${esc(b.brand)}</a><a class="btn txt" href="#setup">Get set up</a><a class="btn" href="#overview">${s.signedIn ? 'Open dashboard' : 'Sign in'}</a></header>
+  app.innerHTML = `<div class="public">${PREVIEW ? '<div class="note"><p>Preview with made-up companies and people. Whatever you type stays in this browser and is not sent to anyone.</p></div>' : ''}
+  <header class="top wrap row"><div class="grow">${brandLink(b.brand)}</div><a class="btn txt" href="#setup">Get set up</a><a class="btn" href="#overview">${s.signedIn ? 'Open dashboard' : 'Sign in'}</a></header>
   <section class="hero"><div class="wrap"><div class="intro"><div class="gap"><h1>A front desk that answers while you work</h1><p>It greets your customers, answers common questions, takes their details and collects appointment requests, day or night.</p></div>
   <label for="trade">Try it as a customer of<select id="trade">${industryOpts(trade)}</select></label></div>
   <div class="demo"><div class="chat" id="demo"></div><div class="ticket" id="ticket"></div></div></div></section>
-  <section class="band"><div class="wrap"><h2>Ready for ${INDUSTRIES.length} kinds of business</h2><p>Each one comes with its own services, questions and urgent-call rules, and you can change all of them. Pick one to load it in the demo.</p><div class="trades">${GROUPS.map(g => `<section><h3>${esc(g)}</h3>${INDUSTRIES.filter(i => i.group === g).map(i => `<button type="button" data-trade="${i.key}" aria-pressed="false">${esc(i.name)}</button>`).join('')}</section>`).join('')}</div></div></section>
-  <section class="band pinkband"><div class="wrap"><h2>What happens when a customer writes in</h2><div class="steps">
-  <div><h3>It asks what your crew would ask</h3><p>A roofer needs the age of the roof. A caterer needs a guest count. Every business has its own questions.</p></div>
-  <div><h3>It spots urgent calls</h3><p>A burst pipe or a stranded driver gets safety steps right away and goes to the top of your list.</p></div>
-  <div><h3>It offers days you are open</h3><p>Customers choose a day and time within your hours. You confirm it, so nothing is booked behind your back.</p></div>
-  <div><h3>You get a finished ticket</h3><p>Name, phone number, job details and the whole conversation, ready to call, book and mark as won.</p></div></div></div></section>
+  <section class="band"><div class="wrap"><h2>Ready for ${INDUSTRIES.length} kinds of business</h2><p>Each one comes with its own services, questions and urgent-call rules, and you can change all of them. Pick one to load it in the demo.</p><div class="trades">${GROUPS.map(g => `<section><h3>${esc(g)}</h3><div>${INDUSTRIES.filter(i => i.group === g).map(i => `<button type="button" data-trade="${i.key}" aria-pressed="false">${esc(i.name)}</button>`).join('')}</div></section>`).join('')}</div></div></section>
+  <section class="band ground"><div class="wrap"><h2>What happens when a customer writes in</h2><div class="steps">
+  <div>${ICON.ask}<h3>It asks what your crew would ask</h3><p>A roofer needs the age of the roof. A caterer needs a guest count. Every business has its own questions.</p></div>
+  <div>${ICON.alert}<h3>It spots urgent calls</h3><p>A burst pipe or a stranded driver gets safety steps right away and goes to the top of your list.</p></div>
+  <div>${ICON.day}<h3>It offers days you are open</h3><p>Customers choose a day and time within your hours. You confirm it, so nothing is booked behind your back.</p></div>
+  <div>${ICON.done}<h3>You get a complete request</h3><p>Name, phone number, job details and the whole conversation, ready to call, book and mark as won.</p></div></div></div></section>
   <section class="band" id="setup"><div class="wrap ask"><div class="gap" style="align-content:start"><h2>Get a front desk for your business</h2><p>Tell us what you do. We will set up the services, questions and hours with you, then give you a link and a chat button for your website.</p>${b.phone || b.email ? `<p>${[b.phone && `<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`, b.email && `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`].filter(Boolean).join(' or ')}</p>` : ''}</div>
   <form id="inq" class="gap"><div class="two"><label>Your name<input id="i-name" name="name" autocomplete="name" required maxlength="80"></label><label>Business name<input id="i-biz" name="business" autocomplete="organization" required maxlength="80"></label><label>Phone<input id="i-phone" name="phone" type="tel" autocomplete="tel"></label><label>Email<input id="i-email" name="email" type="email" autocomplete="email"></label></div><label>Kind of business<select id="i-ind" name="industry">${industryOpts(trade)}</select></label><label>Anything we should know? (optional)<textarea id="i-msg" name="message" maxlength="1000"></textarea></label><p class="err" role="alert"></p><div><button class="pri">Request setup</button></div></form></div></section>
-  <footer><div class="wrap row"><b class="grow">${esc(b.brand)}</b><span>The demo companies are fictional. The receptionist is automated and follows a script.</span></div></footer>`;
+  <footer><div class="wrap row"><div class="grow">${brandLink(b.brand)}</div><span>The demo companies are fictional. The receptionist is automated and follows a script.</span></div></footer></div>`;
   const load = k => {
     trade = k; $('#trade').value = k; $('#i-ind').value = k; for (const x of app.querySelectorAll('[data-trade]')) x.setAttribute('aria-pressed', x.dataset.trade === k);
     const c = companyFrom(k); let h;
-    return mountChat($('#demo'), { name: c.name, sub: 'Automated receptionist, demo', color: '#171a33', start: async () => h = startChat(c), send: async t => h = reply(c, h, t), onChange: h => ticket(c, h) });
+    return mountChat($('#demo'), { name: c.name, sub: 'Automated receptionist, demo', color: '#14292c', start: async () => h = startChat(c), send: async t => h = reply(c, h, t), onChange: h => ticket(c, h) });
   };
   const ticket = (c, h) => {
     const got = new Map(summary(c, h.data)), keys = ['Service', ...c.questions.map(q => q.label), 'Name', 'Phone', ...(c.onsite ? ['Address'] : []), 'When'];
     for (const k of ['Email', 'Notes', 'Questions']) if (got.has(k)) keys.push(k);
-    $('#ticket').innerHTML = `<h3>Request ticket <span>${h.done ? 'Sent' : h.data.phone ? 'Lead saved' : h.data.service ? 'Filling in' : 'Waiting for a customer'}</span></h3>${dl(keys.map(k => [k, got.get(k) || '']))}${h.data.urgent ? '<div class="stamp">Urgent</div>' : ''}<p>${h.done ? 'This is what the business receives.' : 'Watch this fill in as you chat. It is what the business sees.'}</p>`;
+    $('#ticket').innerHTML = `<h3>Customer request <span class="tag${h.data.urgent ? ' urgent' : h.data.service && !h.done ? ' new' : ''}">${h.data.urgent ? 'Urgent, ' : ''}${h.done ? 'sent' : h.data.phone ? 'lead saved' : h.data.service ? 'in progress' : 'waiting'}</span></h3>${dl(keys.map(k => [k, got.get(k) || '']))}<p>${h.done ? 'This is what the business receives.' : 'Watch this fill in as you chat. It is what the business sees.'}</p>`;
   };
   $('#trade').onchange = e => load(e.target.value);
   $('.trades').onclick = e => { const k = e.target.dataset.trade; if (k) { load(k); $('.hero').scrollIntoView(); } };
@@ -108,7 +117,7 @@ function leadList(leads, sel, showCo) {
 }
 const leadFields = l => [['Service', l.service], ...l.answers, ['Phone', l.phone], ['Email', l.email], ['Address', l.address], ['When', [dayLabel(l.day), l.time].filter(Boolean).join(', ')], ['Notes', l.notes], ['Questions', l.asked.join(' ')]].filter(x => x[1]);
 const tel = p => p.replace(/[^\d+]/g, '');
-const leadView = (l, owner) => `<div class="gap"><div class="ticket"><h3>${esc(l.name)} <span>No. ${l.num}</span></h3>${dl(leadFields(l))}${l.urgent ? '<div class="stamp">Urgent</div>' : ''}<p>${l.complete ? 'The customer sent this request. It is not confirmed until you contact them.' : 'The customer left before finishing. You have their number, so follow up.'}</p></div>
+const leadView = (l, owner) => `<div class="gap"><div class="ticket"><h3>${esc(l.name)} <span>${l.urgent ? '<span class="tag urgent">Urgent</span> ' : ''}<span class="tag">No. ${l.num}</span></span></h3>${dl(leadFields(l))}<p>${l.complete ? 'The customer sent this request. It is not confirmed until you contact them.' : 'The customer left before finishing. You have their number, so follow up.'}</p></div>
   <div class="row"><a class="btn pri" href="tel:${esc(tel(l.phone))}">Call</a><a class="btn" href="sms:${esc(tel(l.phone))}">Text</a>${l.email ? `<a class="btn" href="mailto:${esc(l.email)}">Email</a>` : ''}<button type="button" id="copyl">Copy details</button></div>
   <form id="lform" class="gap"><div class="two"><label>Status<select id="l-status" name="status">${opts(Object.entries(STATUS), l.status)}</select></label><label>Confirmed appointment<input id="l-appt" name="appt" type="datetime-local" value="${esc(l.appt)}"></label><label>Job value ($)<input id="l-value" name="value" type="number" min="0" step="any" value="${l.value || ''}"></label></div><label>Your notes<textarea id="l-note" name="note" maxlength="2000">${esc(l.note)}</textarea></label><p class="err" role="alert"></p><div class="row"><button class="pri">Save lead</button>${owner ? '<button type="button" class="bad" id="dell">Delete</button>' : ''}</div></form>
   <details><summary>Read the conversation</summary><div class="talk">${l.messages.map(m => `<div class="msg ${m.from}${m.alert ? ' alert' : ''}" ${m.from === 'visitor' ? 'style="justify-self:end"' : ''}>${esc(m.text)}</div>`).join('')}</div></details></div>`;
@@ -148,7 +157,7 @@ const NAV = [['overview', 'Overview'], ['leads', 'Leads'], ['companies', 'Compan
 async function desk(h) {
   const s = await call('session'); if (!s.signedIn) return signPage(s.needsSetup);
   const { brand } = await call('brand'), tab = /^lead/.test(h) ? 'leads' : /^compan/.test(h) ? 'companies' : h; document.title = `${brand} dashboard`;
-  app.innerHTML = `<div class="office"><aside class="side"><a class="brand" href="#home">${esc(brand)}</a><nav aria-label="Dashboard">${NAV.map(([k, n]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${n}</a>`).join('')}${PREVIEW ? '<a href="#home">Website</a>' : '<button type="button" id="out">Sign out</button>'}</nav></aside><main class="page" id="m"><p>Loading…</p></main></div>`;
+  app.innerHTML = `<div class="office"><aside class="side">${brandLink(brand)}<nav aria-label="Dashboard">${NAV.map(([k, n]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${ICON[k]}${n}</a>`).join('')}${PREVIEW ? `<a href="#home">${ICON.home}Website</a>` : `<button type="button" id="out">${ICON.out}Sign out</button>`}</nav></aside><main class="page" id="m"><p>Loading…</p></main></div>`;
   if (!PREVIEW) $('#out').onclick = async () => { await call('signOut'); location.hash = 'home'; };
   const m = $('#m'), id = /^(?:lead|company)-(.+)/.exec(h)?.[1];
   if (tab === 'leads') return leadsPage(m, id, { owner: true, list: () => call('leads'), one: id => call('lead', { id }), save: (id, patch) => call('updateLead', { id, patch }) });
