@@ -9,6 +9,8 @@ def still(n):
     x=np.asarray(im.crop(box),np.float32)/255;mp=f'v2/im/{n}.mask.png';m=None
     if os.path.exists(mp):m=np.asarray(Image.open(mp).convert('L').resize(im.size,Image.LANCZOS).crop(box),np.float32)/255;m=cv2.GaussianBlur(m,(0,0),1.1)
     x=x+.35*(x-cv2.GaussianBlur(x,(0,0),1.6))
+    if n.startswith('roof'):x=np.clip(x,0,1)**1.55*np.array([1.06,.98,.90],np.float32)
+    if n.startswith('hill'):x=x.mean(2,keepdims=True)*.38+x*.62;x=x*np.array([1.06,.97,.98],np.float32)
     return np.clip(x,0,1),m
 _h=np.random.default_rng(3)
 def haze():

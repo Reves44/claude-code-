@@ -76,3 +76,13 @@ Grade still images the same way.
 `eng.py` grading, text and finishing; `scene.py` spotlight shots; `phone.py` app shots; `fx.py` the five effects and transitions; `fitlut.py` learns a grade from a before/after video;
 `mask.py` cutouts so words sit behind people; `gen.py` scene prompts (FLUX.2 klein 4B, Apache 2.0); `words.py` lyric timing.
 Songs: ACE-Step 1.5 XL Turbo (MIT). Paths in the code are relative to a working folder holding `v2/`, `fonts/` and `media/`.
+
+## Finished example: "I Eat, I Lift" (25 s)
+`mur-hype-video/v2-i-eat-i-lift/`. Chorus 1 is Style 1, chorus 2 is the five effects with the Style 3 grades. `code/plan.py` is its full shot list; copy it as the starting point. Reusable spotlight scenes are in `scenes/`.
+
+Lessons from making it:
+- The brand is spelled **MUR Nutrition**. Some older AI clips misspell it on phone screens (g02 around 3 s, the opening of g03, g20, g21), so check every clip that shows text.
+- Never use footage or people from reference videos, only their techniques.
+- Preview one still per shot before the full render. Look for script words running off the edge, words hidden behind heads, and clips that cut to another scene.
+- Words shorter than about 8 frames need a 2-frame reveal or they never get sharp.
+- Generate several song takes, transcribe each without giving the lyrics, and keep the clearest.
