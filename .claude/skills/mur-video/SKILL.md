@@ -41,6 +41,17 @@ Settings shown on screen:
 - `luts/gym_teal.cube` and `luts/black_gold.cube` were fitted from the before/after frames. They load in CapCut, Premiere and DaVinci Resolve.
 - Black gold is the best match for MUR: shadows go teal-black, yellow turns orange (the brand color), whites stay clean.
 
+## Style 4: Five viral effects (simon__saad, "5 viral effects")
+All are ready-made functions in `code/fx.py`. Timings are at 24 fps.
+1. **Grid reveal** (`grid_reveal`): a full-frame shot is split 3x3 by thin black lines. Cells flip one by one, in random order, to new clips. Each cell flashes white for 1 frame first, a new one every 1-2 frames. The title sits in the middle cell.
+2. **Glowing object** (`glow`): cut out one product or food item, blur the background and add a hot halo (white core, orange edge, blue toward the top). Frame 1 is a white shape, then the object is black-and-white on a brand-color background, then it snaps to full color around frame 6. One word on each side.
+3. **Retro VHS look** (`vhs`): faded purple-black shadows, cream highlights, soft detail, color bleeding sideways, faint scan lines. Brighten dark clips first.
+4. **Background swap** (`bgswap`): one object stays in the same place and grows slowly while the background changes every 2 frames, about 10 backgrounds.
+5. **Transitions**: grid (`t_grid`, 6 frames, 3 white squares per frame), flash (`t_flash`, 4 frames), whip (`t_whip`, sideways smear), glitch (`t_glitch`, 3-4 frames of pixel smear and color split).
+- Bonus: the title sits behind the person, and the person flashes as a white silhouette (`silhouette`) just before the cut.
+- Small camera-style labels in the corners tie the shots together.
+- Use effects on the musical hits only. Keep full-screen flashes to 3 per second or fewer, for photosensitive viewers.
+
 ## Color grading order (always)
 1. Fix exposure first. The owner's night clips are very dark: brighten BEFORE the LUT or they turn black.
 2. Balance the color.
@@ -48,6 +59,8 @@ Settings shown on screen:
 4. Clarity, then sharpness.
 5. Soft highlight glow, vignette, fine grain last.
 6. Shadows near black but tinted with the light color. Highlights roll off softly, never pure flat white.
+7. Food gets a gentler grade: full-strength teal LUTs turn salad greens blue. Blend the LUT at about 35% and keep greens green.
+
 Grade still images the same way.
 
 ## Showing the app
@@ -60,6 +73,6 @@ Grade still images the same way.
 - Nothing copied from the reference videos: original song, scenes and words.
 
 ## Code
-`eng.py` grading, text and finishing; `scene.py` spotlight shots; `phone.py` app shots; `fitlut.py` learns a grade from a before/after video;
+`eng.py` grading, text and finishing; `scene.py` spotlight shots; `phone.py` app shots; `fx.py` the five effects and transitions; `fitlut.py` learns a grade from a before/after video;
 `mask.py` cutouts so words sit behind people; `gen.py` scene prompts (FLUX.2 klein 4B, Apache 2.0); `words.py` lyric timing.
 Songs: ACE-Step 1.5 XL Turbo (MIT). Paths in the code are relative to a working folder holding `v2/`, `fonts/` and `media/`.
